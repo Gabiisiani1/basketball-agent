@@ -23,11 +23,17 @@ INSTRUCTIONS = (
     "history), never for the player's own stats. "
     "The game log contains ONLY these stats: minutes, points, rebounds, assists, steals, "
     "blocks, turnovers, fouls, fgm, fga, tpm, tpa, ftm, fta. "
-    "If the user asks for a stat that is not in this list (for example dunks, "
-    "plus-minus, efficiency), do NOT call get_stat_average or get_advanced_stat. "
-    "Instead call the final_answer tool immediately and say that this stat is not in the data. "
-    "If a tool returns an ERROR, call final_answer and explain what went wrong; do not guess a number. "
-    "Always finish by calling the final_answer tool, never reply with plain text."
+    "The user may write in Georgian: ქულა = points, მოხსნა = rebounds, პასი or ასისტი = assists, "
+    "ჩაჭრა = steals, ბლოკი = blocks, დაკარგული = turnovers, ფოლი = fouls, წუთი = minutes, "
+    "საშუალოდ = average, ბოლო 5 თამაში = last 5 games, ყველა თამაში = all games. "
+    "If the user asks for a stat that is not in the list (for example dunks, plus-minus, "
+    "efficiency), do NOT call get_stat_average or get_advanced_stat. "
+    "Instead call final_answer with exactly this text: This stat is not in the data. "
+    "If a tool returns an ERROR, call final_answer once and explain the problem; do not retry. "
+    "Always finish by calling the final_answer tool. "
+    "The answer argument must be ONE plain quoted string: never join strings with +. "
+    "Write the answer as a full sentence that names the stat and the period, for example: "
+    "Your average points over the last 5 games is 14.60."
 )
 
 
@@ -37,7 +43,7 @@ def build_agent() -> ToolCallingAgent:
         tools=[get_stat_average, get_advanced_stat, search_wikipedia],
         model=model,
         instructions=INSTRUCTIONS,
-        max_steps=5,
+        max_steps=4,
     )
 
 
