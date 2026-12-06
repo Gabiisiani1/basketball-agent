@@ -29,6 +29,9 @@ def get_stat_average(stat: str, last_n_games: int) -> str:
     Args:
         stat: The stat to compute. One of: minutes, points, rebounds, assists, steals, blocks, turnovers, fouls, fgm, fga, tpm, tpa, ftm, fta.
         last_n_games: How many of the most recent games to include. Use 0 to include all games.
+
+    Returns:
+        A text line with the stat name, number of games, total and average, or an ERROR message if the stat is unknown or the data cannot be read.
     """
     stat = stat.strip().lower()
     if stat not in STATS:
