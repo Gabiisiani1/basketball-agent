@@ -2,6 +2,7 @@
 import csv
 from pathlib import Path
 
+import requests
 from smolagents import tool
 
 DATA_FILE = Path(__file__).parent / "data" / "games.csv"
@@ -132,3 +133,50 @@ def get_advanced_stat(metric: str, last_n_games: int) -> str:
         f"(from {games[0]['date']} to {games[-1]['date']}); "
         f"value={value:.1f} {unit}"
     )
+
+
+# ხელსაწყო 3: ინფორმაცია ინტერნეტიდან (ეტაპი 2)
+WIKI_API = "https://en.wikipedia.org/w/api.php"
+WIKI_HEADERS = {"User-Agent": "basketball-agent-university-project/1.0"}
+
+
+@tool
+def search_wikipedia(query: str) -> str:
+    """Searches English Wikipedia and returns the introduction of the best matching article. Use it for basketball rules, terms, famous players and history. Do NOT use it for the player's own stats.
+
+    Args:
+        query: What to look up, e.g. "three-second rule" or "Nikola Jokic".
+
+    Returns:
+        The article title and the first lines of its introduction (max about 600 characters), or an ERROR message if the network fails, the request fails, or nothing is found.
+    """
+    query = (query or "").strip()
+    if not query:
+        return "ERROR: empty query."
+    params = {
+        "action": "query", "format": "json", "generator": "search",
+        "gsrsearch": query, "gsrlimit": 1,
+        "prop": "extracts", "exintro": 1, "explaintext": 1, "exlimit": 1,
+    }
+    try:
+        response = requests.get(WIKI_API, params=params, headers=WIKI_HEADERS, timeout=10)
+    except requests.exceptions.Timeout:
+        return "ERROR: Wikipedia did not respond in time. Try again later."
+    except requests.exceptions.RequestException:
+        return "ERROR: could not reach Wikipedia (network problem)."
+    if response.status_code != 200:
+        return f"ERROR: Wikipedia returned HTTP status {response.status_code}."
+    try:
+        pages = response.json().get("query", {}).get("pages", {})
+    except ValueError:
+        return "ERROR: Wikipedia returned an unreadable response."
+    if not pages:
+        return f"ERROR: nothing found on Wikipedia for '{query}'."
+    page = next(iter(pages.values()))
+    extract = (page.get("extract") or "").strip()
+    if not extract:
+        return f"ERROR: the Wikipedia article '{page.get('title', query)}' has no text."
+    if len(extract) > 600:
+        extract = extract[:600].rsplit(" ", 1)[0] + "..."
+    return f"title={page.get('title', query)}; text={extract}"
+
