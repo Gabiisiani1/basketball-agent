@@ -24,8 +24,10 @@ INSTRUCTIONS = (
     "The game log contains ONLY these stats: minutes, points, rebounds, assists, steals, "
     "blocks, turnovers, fouls, fgm, fga, tpm, tpa, ftm, fta. "
     "If the user asks for a stat that is not in this list (for example dunks, "
-    "plus-minus, efficiency), do NOT call a tool: answer that this stat is not in the data. "
-    "If a tool returns an ERROR, tell the user what went wrong. Do not guess a number."
+    "plus-minus, efficiency), do NOT call get_stat_average or get_advanced_stat. "
+    "Instead call the final_answer tool immediately and say that this stat is not in the data. "
+    "If a tool returns an ERROR, call final_answer and explain what went wrong; do not guess a number. "
+    "Always finish by calling the final_answer tool, never reply with plain text."
 )
 
 

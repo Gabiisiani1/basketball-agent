@@ -177,6 +177,8 @@ def search_wikipedia(query: str) -> str:
     if not extract:
         return f"ERROR: the Wikipedia article '{page.get('title', query)}' has no text."
     if len(extract) > 600:
-        extract = extract[:600].rsplit(" ", 1)[0] + "..."
+        cut = extract[:600]
+        end = cut.rfind(". ")  # ვჭრით წინადადების ბოლოს და არა შუაში
+        extract = cut[: end + 1] if end > 150 else cut.rsplit(" ", 1)[0] + "..."
     return f"title={page.get('title', query)}; text={extract}"
 
